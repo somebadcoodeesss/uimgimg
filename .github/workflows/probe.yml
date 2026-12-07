@@ -1,0 +1,21 @@
+name: token-probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: probe
+        env:
+          T: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "== own repo =="
+          curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: token $T" "https://api.github.com/repos/$GITHUB_REPOSITORY"
+          echo "== sibling private repo hx-vis =="
+          curl -s -H "Authorization: token $T" "https://api.github.com/repos/hx-bounty-lab/hx-vis" | head -c 200; echo
+          echo "== org =="
+          curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: token $T" "https://api.github.com/orgs/hx-bounty-lab"
+          echo "== org members =="
+          curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: token $T" "https://api.github.com/orgs/hx-bounty-lab/members"
+          echo "== scopes header =="
+          curl -s -I -H "Authorization: token $T" https://api.github.com/user | grep -i x-oauth-scopes
